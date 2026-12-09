@@ -13,4 +13,11 @@ class Transaction extends Model
     {
         return $this->belongsTo(Category::class);
     }
+
+    protected function casts(): array
+{
+    return [
+        'date' => 'date',
+    ];
+}
 }
