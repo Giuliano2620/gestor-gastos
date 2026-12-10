@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SummaryCards from './SummaryCards';
 
 const money = new Intl.NumberFormat('es-AR', {
     minimumFractionDigits: 2,
@@ -20,6 +21,8 @@ export default function TransactionList({ transactions, csrf }) {
 
     return (
         <div>
+            <SummaryCards transactions={visible} />
+
             <div className="mb-4 flex flex-col gap-3 sm:flex-row">
                 <input
                     type="text"

@@ -9,33 +9,26 @@ use Illuminate\Http\Request;
 class TransactionController extends Controller
 {
     public function index()
-    {
-        $transactions = Transaction::with('category')
-            ->orderByDesc('date')
-            ->get();
+{
+    $transactions = Transaction::with('category')
+        ->orderByDesc('date')
+        ->get();
 
-        $income = $transactions->where('type', 'income')->sum('amount');
-        $expenses = $transactions->where('type', 'expense')->sum('amount');
+    $rows = $transactions->map(fn ($t) => [
+        'id' => $t->id,
+        'date' => $t->date->format('d/m/Y'),
+        'description' => $t->description,
+        'category' => $t->category->name,
+        'type' => $t->type,
+        'amount' => (float) $t->amount,
+        'editUrl' => route('transactions.edit', $t),
+        'deleteUrl' => route('transactions.destroy', $t),
+    ])->values();
 
-        $rows = $transactions->map(fn ($t) => [
-    'id' => $t->id,
-    'date' => $t->date->format('d/m/Y'),
-    'description' => $t->description,
-    'category' => $t->category->name,
-    'type' => $t->type,
-    'amount' => (float) $t->amount,
-    'editUrl' => route('transactions.edit', $t),
-    'deleteUrl' => route('transactions.destroy', $t),
-])->values();
-
-        return view('transactions.index', [
-            'transactions' => $transactions,
-            'income' => $income,
-            'expenses' => $expenses,
-            'balance' => $income - $expenses,
-            'rows' => $rows,
-        ]);
-    }
+    return view('transactions.index', [
+        'rows' => $rows,
+    ]);
+}
 
     public function create()
     {
