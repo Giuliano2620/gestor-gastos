@@ -4,7 +4,9 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\TransactionController;
 
-Route::get('/movimientos', [TransactionController::class, 'index']);
+Route::get('/movimientos', [TransactionController::class, 'index'])->name('transactions.index');
+Route::get('/movimientos/crear', [TransactionController::class, 'create'])->name('transactions.create');
+Route::post('/movimientos', [TransactionController::class, 'store'])->name('transactions.store');
 
 Route::get('/', function () {
     return view('welcome');

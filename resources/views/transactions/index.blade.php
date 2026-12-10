@@ -7,6 +7,12 @@
 <body>
     <h1>Mis movimientos</h1>
 
+    @if (session('success'))
+    <p style="color: green">{{ session('success') }}</p>
+    @endif
+
+<p><a href="{{ route('transactions.create') }}">+ Nuevo movimiento</a></p>
+
     <p>Ingresos: ${{ number_format($income, 2, ',', '.') }}</p>
     <p>Gastos: ${{ number_format($expenses, 2, ',', '.') }}</p>
     <p>Balance: ${{ number_format($balance, 2, ',', '.') }}</p>
