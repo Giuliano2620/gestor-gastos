@@ -6,18 +6,35 @@ const money = new Intl.NumberFormat('es-AR', {
     maximumFractionDigits: 2,
 });
 
+const fieldClasses =
+    'rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
+
 export default function TransactionList({ transactions, csrf }) {
     const [search, setSearch] = useState('');
     const [type, setType] = useState('all');
+    const [category, setCategory] = useState('all');
+
+    const categories = [...new Set(transactions.map((t) => t.category))].sort((a, b) =>
+        a.localeCompare(b, 'es')
+    );
 
     const visible = transactions.filter((t) => {
         const matchesType = type === 'all' || t.type === type;
+        const matchesCategory = category === 'all' || t.category === category;
         const matchesSearch = t.description
             .toLowerCase()
             .includes(search.toLowerCase());
 
-        return matchesType && matchesSearch;
+        return matchesType && matchesCategory && matchesSearch;
     });
+
+    const hasFilters = search !== '' || type !== 'all' || category !== 'all';
+
+    function clearFilters() {
+        setSearch('');
+        setType('all');
+        setCategory('all');
+    }
 
     return (
         <div>
@@ -29,18 +46,41 @@ export default function TransactionList({ transactions, csrf }) {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Buscar por descripción..."
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                    className={`w-full ${fieldClasses}`}
                 />
 
                 <select
                     value={type}
                     onChange={(e) => setType(e.target.value)}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-2 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+                    className={fieldClasses}
                 >
-                    <option value="all">Todos</option>
+                    <option value="all">Todos los tipos</option>
                     <option value="income">Ingresos</option>
                     <option value="expense">Gastos</option>
                 </select>
+
+                <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    className={fieldClasses}
+                >
+                    <option value="all">Todas las categorías</option>
+                    {categories.map((name) => (
+                        <option key={name} value={name}>
+                            {name}
+                        </option>
+                    ))}
+                </select>
+
+                {hasFilters && (
+                    <button
+                        type="button"
+                        onClick={clearFilters}
+                        className="rounded-lg px-3 py-2 text-sm text-slate-500 hover:underline"
+                    >
+                        Limpiar
+                    </button>
+                )}
             </div>
 
             <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
