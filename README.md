@@ -1,66 +1,120 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Gestor de gastos
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplicación web para registrar ingresos y gastos personales. Cada persona crea su cuenta y ve únicamente sus propios movimientos, con búsqueda y filtros en tiempo real y un resumen de totales que se actualiza al filtrar.
 
-## About Laravel
+Proyecto personal de aprendizaje: backend en **Laravel**, interfaz interactiva en **React** y estilos con **Tailwind CSS**, armado paso a paso y sin kits de autenticación (el registro, el login y la protección de rutas están escritos a mano).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<!--
+Cuando tengas capturas, guardalas en docs/screenshots/ y descomentá estas líneas:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+[Listado de movimientos](docs/screenshots/listado.png)
+[Formulario de nuevo movimiento](docs/screenshots/formulario.png)
+[Formulario de nuevo movimiento ERROR](docs/screenshots/formularioErr.png)
+-->
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Funcionalidades
 
-## Learning Laravel
+- Registro, inicio y cierre de sesión de usuarios.
+- Alta, edición y borrado de movimientos (ingresos y gastos) con validación y mensajes de error en español.
+- Cada usuario accede solo a sus propios movimientos.
+- Listado con búsqueda por descripción y filtros por tipo y por categoría, sin recargar la página.
+- Tarjetas de ingresos, gastos y balance que se recalculan según los filtros aplicados.
+- Categorías compartidas (Comida, Transporte, Servicios, Ocio, Sueldo).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Tecnologías
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+| Capa | Herramientas |
+| --- | --- |
+| Backend | PHP 8.2+, Laravel 12 |
+| Base de datos | MySQL |
+| Frontend | React, JavaScript (JSX), Blade |
+| Estilos | Tailwind CSS 4 |
+| Herramientas | Vite, Composer, npm, Git y GitHub |
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Requisitos
 
-## Laravel Sponsors
+- PHP 8.2 o superior (con las extensiones `zip` y `pdo_mysql` activas)
+- Composer
+- Node.js 20 o superior y npm
+- MySQL (por ejemplo, el que trae XAMPP)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Instalación
 
-### Premium Partners
+1. Clonar el repositorio e instalar las dependencias:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+   ```bash
+   git clone https://github.com/Giuliano2620/gestor-gastos.git
+   cd gestor-gastos
+   composer install
+   npm install
+   ```
 
-## Contributing
+2. Crear el archivo de configuración y generar la clave de la aplicación:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
 
-## Code of Conduct
+3. Crear una base de datos vacía llamada `gestor_gastos` (con cotejamiento `utf8mb4_unicode_ci`) y configurar estas variables en el archivo `.env`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=gestor_gastos
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-## Security Vulnerabilities
+4. Crear las tablas y cargar las categorías iniciales:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+   ```bash
+   php artisan migrate
+   php artisan db:seed --class=CategorySeeder
+   ```
 
-## License
+5. Levantar el proyecto con dos terminales abiertas a la vez:
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+   ```bash
+   php artisan serve
+   ```
+
+   ```bash
+   npm run dev
+   ```
+
+6. Abrir [http://127.0.0.1:8000](http://127.0.0.1:8000), crear una cuenta y empezar a cargar movimientos.
+
+## Estructura principal
+
+```
+app/
+  Http/Controllers/
+    Auth/                  Registro, login y logout
+    TransactionController  CRUD de movimientos
+  Models/                  User, Category y Transaction
+database/migrations/       Tablas de usuarios, categorías y movimientos
+lang/es/validation.php     Mensajes de validación en español
+resources/
+  js/components/           Componentes React (listado y tarjetas de resumen)
+  views/                   Vistas Blade (layout, auth y movimientos)
+routes/web.php             Rutas públicas y rutas protegidas
+```
+
+## Decisiones de diseño
+
+- **React dentro de Blade.** Laravel genera las páginas y React se monta solo donde hace falta interactividad (el listado). Los datos viajan desde el servidor en un atributo `data-*` en formato JSON.
+- **Propiedad de los datos.** Los movimientos se consultan siempre a través de la relación con el usuario logueado, y las acciones de editar y borrar verifican que el movimiento le pertenezca. Si no es así, la respuesta es 404, para no revelar que ese registro existe.
+- **Dinero como `decimal`.** Los montos se guardan en columnas `decimal(10, 2)` para evitar los errores de redondeo de los números de coma flotante.
+- **Contraseñas con hash.** Nunca se guardan en texto plano: Laravel las convierte con bcrypt antes de guardarlas.
+
+## Próximos pasos
+
+- Tests automáticos (por ejemplo, que un usuario no pueda editar movimientos ajenos).
+- Paginación y resumen por mes.
+- Categorías propias de cada usuario.
+
+## Autor
+
+Desarrollado por **Giuliano** — [@Giuliano2620](https://github.com/Giuliano2620).
