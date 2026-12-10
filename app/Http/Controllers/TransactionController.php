@@ -17,11 +17,23 @@ class TransactionController extends Controller
         $income = $transactions->where('type', 'income')->sum('amount');
         $expenses = $transactions->where('type', 'expense')->sum('amount');
 
+        $rows = $transactions->map(fn ($t) => [
+    'id' => $t->id,
+    'date' => $t->date->format('d/m/Y'),
+    'description' => $t->description,
+    'category' => $t->category->name,
+    'type' => $t->type,
+    'amount' => (float) $t->amount,
+    'editUrl' => route('transactions.edit', $t),
+    'deleteUrl' => route('transactions.destroy', $t),
+])->values();
+
         return view('transactions.index', [
             'transactions' => $transactions,
             'income' => $income,
             'expenses' => $expenses,
             'balance' => $income - $expenses,
+            'rows' => $rows,
         ]);
     }
 

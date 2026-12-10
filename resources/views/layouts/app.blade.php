@@ -4,7 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'Gestor de gastos')</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @viteReactRefresh
+@vite(['resources/css/app.css', 'resources/js/app.jsx'])
+    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
 </head>
 <body class="bg-slate-100 text-slate-800">
     <header class="border-b border-slate-200 bg-white">

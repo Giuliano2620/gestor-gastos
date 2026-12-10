@@ -28,47 +28,7 @@
         </div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl bg-white shadow-sm">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b border-slate-200 bg-slate-50 text-slate-500">
-                <tr>
-                    <th class="px-4 py-3 font-medium">Fecha</th>
-                    <th class="px-4 py-3 font-medium">Descripción</th>
-                    <th class="px-4 py-3 font-medium">Categoría</th>
-                    <th class="px-4 py-3 font-medium text-right">Monto</th>
-                    <th class="px-4 py-3 font-medium text-right">Acciones</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-                @forelse ($transactions as $t)
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3">{{ $t->date->format('d/m/Y') }}</td>
-                        <td class="px-4 py-3">{{ $t->description }}</td>
-                        <td class="px-4 py-3">
-                            <span class="rounded-full bg-slate-100 px-2 py-1 text-xs">{{ $t->category->name }}</span>
-                        </td>
-                        <td class="px-4 py-3 text-right font-semibold {{ $t->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
-                            {{ $t->type === 'income' ? '+' : '-' }}${{ number_format($t->amount, 2, ',', '.') }}
-                        </td>
-                        <td class="px-4 py-3 text-right">
-                            <a href="{{ route('transactions.edit', $t) }}" class="text-sky-600 hover:underline">Editar</a>
-
-                            <form method="POST" action="{{ route('transactions.destroy', $t) }}" class="ml-3 inline"
-                                onsubmit="return confirm('¿Borrar este movimiento?')">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="text-rose-600 hover:underline">Borrar</button>
-                            </form>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="5" class="px-4 py-8 text-center text-slate-500">
-                            Todavía no hay movimientos.
-                        </td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+    <div id="transactions-app"
+    data-transactions="{{ json_encode($rows) }}"
+    data-csrf="{{ csrf_token() }}"></div>
 @endsection
