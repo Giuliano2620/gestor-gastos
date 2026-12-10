@@ -8,27 +8,29 @@ use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
-    public function index()
-{
-    $transactions = Transaction::with('category')
-        ->orderByDesc('date')
-        ->get();
+    public function index(Request $request)
+    {
+        $transactions = $request->user()
+            ->transactions()
+            ->with('category')
+            ->orderByDesc('date')
+            ->get();
 
-    $rows = $transactions->map(fn ($t) => [
-        'id' => $t->id,
-        'date' => $t->date->format('d/m/Y'),
-        'description' => $t->description,
-        'category' => $t->category->name,
-        'type' => $t->type,
-        'amount' => (float) $t->amount,
-        'editUrl' => route('transactions.edit', $t),
-        'deleteUrl' => route('transactions.destroy', $t),
-    ])->values();
+        $rows = $transactions->map(fn ($t) => [
+            'id' => $t->id,
+            'date' => $t->date->format('d/m/Y'),
+            'description' => $t->description,
+            'category' => $t->category->name,
+            'type' => $t->type,
+            'amount' => (float) $t->amount,
+            'editUrl' => route('transactions.edit', $t),
+            'deleteUrl' => route('transactions.destroy', $t),
+        ])->values();
 
-    return view('transactions.index', [
-        'rows' => $rows,
-    ]);
-}
+        return view('transactions.index', [
+            'rows' => $rows,
+        ]);
+    }
 
     public function create()
     {
@@ -40,15 +42,19 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
-        Transaction::create($this->validateTransaction($request));
+        $request->user()
+            ->transactions()
+            ->create($this->validateTransaction($request));
 
         return redirect()
             ->route('transactions.index')
             ->with('success', 'Movimiento guardado.');
     }
 
-    public function edit(Transaction $transaction)
+    public function edit(Request $request, Transaction $transaction)
     {
+        $this->ensureOwner($request, $transaction);
+
         return view('transactions.edit', [
             'transaction' => $transaction,
             'categories' => Category::orderBy('name')->get(),
@@ -57,6 +63,8 @@ class TransactionController extends Controller
 
     public function update(Request $request, Transaction $transaction)
     {
+        $this->ensureOwner($request, $transaction);
+
         $transaction->update($this->validateTransaction($request));
 
         return redirect()
@@ -64,13 +72,20 @@ class TransactionController extends Controller
             ->with('success', 'Movimiento actualizado.');
     }
 
-    public function destroy(Transaction $transaction)
+    public function destroy(Request $request, Transaction $transaction)
     {
+        $this->ensureOwner($request, $transaction);
+
         $transaction->delete();
 
         return redirect()
             ->route('transactions.index')
             ->with('success', 'Movimiento eliminado.');
+    }
+
+    private function ensureOwner(Request $request, Transaction $transaction): void
+    {
+        abort_unless($transaction->user_id === $request->user()->id, 404);
     }
 
     private function validateTransaction(Request $request): array
