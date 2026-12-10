@@ -1,57 +1,22 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>Nuevo movimiento</title>
-</head>
-<body>
-    <h1>Nuevo movimiento</h1>
+@extends('layouts.app')
 
-    <form method="POST" action="{{ route('transactions.store') }}">
+@section('title', 'Nuevo movimiento')
+
+@section('content')
+    <h1 class="mb-6 text-2xl font-bold">Nuevo movimiento</h1>
+
+    <form method="POST" action="{{ route('transactions.store') }}"
+        class="space-y-5 rounded-xl bg-white p-6 shadow-sm">
         @csrf
 
-        <div>
-            <label for="type">Tipo</label>
-            <select name="type" id="type">
-                <option value="expense" @selected(old('type') === 'expense')>Gasto</option>
-                <option value="income" @selected(old('type') === 'income')>Ingreso</option>
-            </select>
-            @error('type') <p style="color: red">{{ $message }}</p> @enderror
-        </div>
+        @include('transactions._form')
 
-        <div>
-            <label for="description">Descripción</label>
-            <input type="text" name="description" id="description" value="{{ old('description') }}">
-            @error('description') <p style="color: red">{{ $message }}</p> @enderror
+        <div class="flex items-center gap-4">
+            <button type="submit"
+                    class="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">
+                Guardar
+            </button>
+            <a href="{{ route('transactions.index') }}" class="text-sm text-slate-500 hover:underline">Cancelar</a>
         </div>
-
-        <div>
-            <label for="amount">Monto</label>
-            <input type="number" step="0.01" name="amount" id="amount" value="{{ old('amount') }}">
-            @error('amount') <p style="color: red">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="category_id">Categoría</label>
-            <select name="category_id" id="category_id">
-                <option value="">Elegí una...</option>
-                @foreach ($categories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>
-                        {{ $category->name }}
-                    </option>
-                @endforeach
-            </select>
-            @error('category_id') <p style="color: red">{{ $message }}</p> @enderror
-        </div>
-
-        <div>
-            <label for="date">Fecha</label>
-            <input type="date" name="date" id="date" value="{{ old('date', now()->format('Y-m-d')) }}">
-            @error('date') <p style="color: red">{{ $message }}</p> @enderror
-        </div>
-
-        <button type="submit">Guardar</button>
-        <a href="{{ route('transactions.index') }}">Cancelar</a>
     </form>
-</body>
-</html>
+@endsection
